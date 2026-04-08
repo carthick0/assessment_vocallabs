@@ -5,6 +5,8 @@ WisprClone.app/
 
 # Installer output
 dist/
+release/
+out/
 
 # Xcode / Swift
 *.xcodeproj/
@@ -24,3 +26,9 @@ __MACOSX/
 *.key
 *.p12
 *.mobileprovision
+
+# Node / Electron
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

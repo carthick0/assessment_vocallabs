@@ -1,0 +1,38 @@
+{
+  "name": "vocalflow-windows",
+  "version": "1.0.0",
+  "description": "Windows clone of VocalFlow with Deepgram transcription, Groq post-processing, and balance visibility.",
+  "main": "src/main/main.js",
+  "author": "Vempala",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "package": "electron-builder --dir",
+    "build:win": "electron-builder --win nsis",
+    "lint:node": "node --check src/main/main.js && node --check src/main/balanceService.js && node --check src/main/store.js && node --check src/main/textInjector.js && node --check src/preload.js && node --check src/renderer/app.js"
+  },
+  "devDependencies": {
+    "electron": "^36.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "ai.vocallabs.vocalflow.windows",
+    "productName": "VocalFlow",
+    "files": [
+      "src/**/*",
+      "config/**/*",
+      "Resources/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "buildResources": "Resources"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "signAndEditExecutable": false
+    }
+  }
+}

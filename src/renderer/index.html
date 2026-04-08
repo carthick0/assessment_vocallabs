@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VocalFlow for Windows</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="hero-panel">
+        <div class="hero-copy">
+          <p class="eyebrow">Vocallabs Windows Assignment</p>
+          <h1>VocalFlow, rebuilt for Windows.</h1>
+          <p class="lede">
+            Record from your microphone, transcribe with Deepgram, optionally polish with Groq, and paste the result straight into the active app.
+          </p>
+        </div>
+
+        <section class="status-card">
+          <div>
+            <p class="card-label">Live Status</p>
+            <h2 id="statusTitle">Ready to dictate</h2>
+            <p id="statusMessage">Press the shortcut or use the record button to begin.</p>
+          </div>
+          <button id="recordButton" class="record-button">Start Recording</button>
+        </section>
+
+        <section class="transcript-card">
+          <div class="section-heading">
+            <h3>Last Transcript</h3>
+            <button id="pasteButton" class="ghost-button">Paste Again</button>
+          </div>
+          <textarea id="transcriptOutput" readonly placeholder="Your final transcript will appear here."></textarea>
+        </section>
+
+        <section class="balance-grid">
+          <article class="balance-card">
+            <p class="card-label">Deepgram Balance</p>
+            <h3 id="deepgramBalanceValue">Not loaded</h3>
+            <p id="deepgramBalanceMeta">Refresh balances after adding your key.</p>
+          </article>
+
+          <article class="balance-card secondary">
+            <p class="card-label">Groq Balance</p>
+            <h3 id="groqBalanceValue">Unavailable</h3>
+            <p id="groqBalanceMeta">The app will validate the Groq key and show accessible models.</p>
+          </article>
+        </section>
+      </aside>
+
+      <main class="settings-panel">
+        <section class="panel-section">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Connection</p>
+              <h2>API configuration</h2>
+            </div>
+            <button id="refreshBalancesButton" class="ghost-button">Refresh Balances</button>
+          </div>
+
+          <div class="field-grid">
+            <label class="field">
+              <span>Deepgram API Key</span>
+              <input id="deepgramApiKey" type="password" placeholder="Loaded from config/deepgram.config.js" />
+              <small>Deepgram is loaded from the hardcoded config file by default, but you can override it here for testing.</small>
+            </label>
+
+            <label class="field">
+              <span>Groq API Key</span>
+              <input id="groqApiKey" type="password" placeholder="Paste your Groq API key" />
+              <small>Used for text cleanup, translation, and model validation.</small>
+            </label>
+
+            <label class="field">
+              <span>Deepgram Model</span>
+              <select id="deepgramModel"></select>
+            </label>
+
+            <label class="field">
+              <span>Language</span>
+              <select id="deepgramLanguage"></select>
+            </label>
+
+            <label class="field">
+              <span>Groq Model</span>
+              <select id="groqModel"></select>
+            </label>
+
+            <label class="field">
+              <span>Shortcut</span>
+              <input id="shortcutInput" type="text" placeholder="Ctrl+Shift+Space" />
+              <small>Electron registers this as a global toggle shortcut on Windows.</small>
+            </label>
+          </div>
+
+          <div class="button-row">
+            <button id="saveSettingsButton" class="primary-button">Save Settings</button>
+            <button id="loadDeepgramModelsButton" class="ghost-button">Fetch Deepgram Models</button>
+            <button id="loadGroqModelsButton" class="ghost-button">Fetch Groq Models</button>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Transform</p>
+              <h2>Post-processing</h2>
+            </div>
+          </div>
+
+          <div class="toggle-grid">
+            <label class="toggle">
+              <input id="correctionModeEnabled" type="checkbox" />
+              <span>Spelling correction</span>
+            </label>
+
+            <label class="toggle">
+              <input id="grammarCorrectionEnabled" type="checkbox" />
+              <span>Grammar correction</span>
+            </label>
+
+            <label class="toggle">
+              <input id="codeMixEnabled" type="checkbox" />
+              <span>Code-mix transliteration</span>
+            </label>
+
+            <label class="toggle">
+              <input id="targetLanguageEnabled" type="checkbox" />
+              <span>Convert to target language</span>
+            </label>
+          </div>
+
+          <div class="field-grid">
+            <label class="field">
+              <span>Code-Mix Style</span>
+              <select id="selectedCodeMix"></select>
+            </label>
+
+            <label class="field">
+              <span>Target Language</span>
+              <select id="selectedTargetLanguage"></select>
+            </label>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Workflow</p>
+              <h2>How this build works</h2>
+            </div>
+          </div>
+          <ol class="workflow-list">
+            <li>The renderer captures microphone audio using the browser MediaRecorder API.</li>
+            <li>The main process uploads the audio to Deepgram for transcription.</li>
+            <li>Groq optionally rewrites the text with the selected cleanup steps.</li>
+            <li>The final text is copied to the clipboard and pasted into the active Windows app.</li>
+          </ol>
+          <p class="note">
+            Groq currently does not publish a public billing balance endpoint, so the “Groq Balance” card shows key validation and accessible model count instead of a monetary balance.
+          </p>
+        </section>
+      </main>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+  </html>

@@ -1,119 +1,134 @@
-# VocalFlow
+# VocalFlow for Windows
 
-A lightweight macOS menu bar app that lets you dictate into any text field — anywhere on your Mac — using a hold-to-record hotkey.
+Windows-focused clone of the original `Vocallabsai/vocalflow` app, rebuilt as an Electron desktop app for the internship assignment.
 
-Hold a key → speak → release → text appears at your cursor.
+This version keeps the original flow intact:
 
-## How it works
+- Record from the microphone
+- Send audio to Deepgram for transcription
+- Optionally post-process the transcript with Groq
+- Paste the final text into the active Windows app
+- Show Deepgram balance and Groq access status in the UI
 
-1. Hold the configured hotkey (e.g. Right Option)
-2. Speak
-3. Release — the transcript is injected at your cursor via simulated paste
+## What Changed
 
-Audio is streamed in real-time to [Deepgram](https://deepgram.com) for transcription. Optionally, the raw transcript is passed through [Groq](https://groq.com) for spelling correction, grammar correction, code-mix transliteration, or translation before injection.
+The upstream repository in this workspace is a macOS-only Swift menu bar app. For this assignment, I added a Windows desktop implementation alongside the original reference source instead of trying to force the Swift/AppKit code to run on Windows.
 
-## Features
+### Windows app stack
 
-- **Hold-to-record hotkey** — configurable: Right Option, Left Option, Right/Left Command, or Fn
-- **Real-time streaming ASR** — powered by Deepgram's WebSocket API
-- **Post-processing via Groq LLM**
-  - Spelling correction
-  - Grammar correction
-  - Code-mix transliteration (Hinglish, Tanglish, Spanglish, and 13 more)
-  - Translation to any target language
-- **Works in any app** — text is injected via simulated Cmd+V
-- **Menu bar app** — no Dock icon, minimal footprint
-- **API keys stored in Keychain** — never written to disk in plaintext
-
-## Requirements
-
-- macOS 13 Ventura or later
-- [Deepgram API key](https://console.deepgram.com/signup) (free tier available)
-- [Groq API key](https://console.groq.com) (optional, for post-processing)
-- Xcode Command Line Tools or Xcode (to build from source)
-
-## Installation (Pre-built)
-
-Download the latest `VocalFlow.app.zip` from the [Releases](../../releases) page, unzip it, and move it to `/Applications`.
-
-Because VocalFlow is not notarized by Apple, macOS will block it on first launch with a *"cannot be opened because the developer cannot be verified"* warning. Run this one-time command to clear the quarantine flag:
-
-```bash
-xattr -dr com.apple.quarantine /Applications/VocalFlow.app
-```
-
-Then open it normally. You will not need to run this again.
-
-> **Why is this needed?** macOS Gatekeeper flags apps downloaded from the internet that aren't signed with a paid Apple Developer certificate. The command above removes that flag — it does not disable any security globally.
-
----
-
-## Build & Run
-
-```bash
-# Build release .app bundle
-./build.sh
-
-# Launch
-open VocalFlow.app
-```
-
-After launch, grant permissions when prompted:
-- **Microphone** — for audio capture
-- **Accessibility** — for global hotkey detection and text injection
-
-> After every rebuild, you must re-grant Accessibility permission in
-> System Settings → Privacy & Security → Accessibility.
-
-### Run with logs (for development)
-
-```bash
-# Run the binary directly — stdout/stderr appear in the terminal
-./VocalFlow.app/Contents/MacOS/VocalFlow
-
-# Or build a debug binary and run via Swift
-swift run
-
-# Stream system logs for a running instance
-log stream --predicate 'process == "VocalFlow"' --level debug
-```
-
-## Setup
-
-1. Click the VocalFlow icon in the menu bar → **Settings**
-2. Paste your **Deepgram API key** and click **Save**, then **Fetch Models**
-3. Choose a model and language
-4. (Optional) Paste your **Groq API key**, fetch models, and enable any post-processing options
-5. Choose your preferred hotkey
-6. Start dictating
+- Electron desktop shell
+- Browser `MediaRecorder` for microphone capture
+- Deepgram REST transcription
+- Groq chat completions for cleanup / translation
+- PowerShell-based clipboard paste injection on Windows
 
 ## Project Structure
 
+```text
+config/
+  deepgram.config.js        # Hardcoded Deepgram config requested in assignment
+src/
+  main/
+    main.js                 # Electron main process, IPC, shortcut registration
+    balanceService.js       # Deepgram balance + Groq validation helpers
+    store.js                # Local settings persistence
+    textInjector.js         # Windows clipboard paste injection
+  renderer/
+    index.html              # Main Windows UI
+    styles.css              # Styling
+    app.js                  # Renderer logic, recording, settings, balances
+  preload.js                # Safe Electron bridge
+Sources/
+  VocalFlow/                # Original macOS Swift reference code
+Resources/                  # Existing project assets
 ```
-Sources/VocalFlow/
-├── main.swift              # Entry point
-├── AppDelegate.swift       # App lifecycle
-├── AppState.swift          # Shared state, settings persistence
-├── HotkeyManager.swift     # Global modifier-key monitor
-├── AudioEngine.swift       # Microphone capture (AVAudioEngine)
-├── DeepgramService.swift   # WebSocket streaming to Deepgram
-├── GroqService.swift       # LLM post-processing via Groq
-├── TextInjector.swift      # Clipboard-based text injection
-├── MenuBarController.swift # Menu bar icon and popover
-├── SettingsView.swift      # SwiftUI settings panel
-├── PermissionsManager.swift# Microphone & Accessibility permissions
-└── KeychainService.swift   # Secure API key storage
+
+## Assignment Features Covered
+
+- Windows desktop implementation
+- Deepgram transcription flow
+- Groq post-processing options
+- Deepgram balance display
+- Groq status card
+- Hardcoded Deepgram config file
+- Clean project organization for GitHub + zip submission
+
+## Important Note About “Groq Balance”
+
+As of April 8, 2026, Groq exposes public model and inference APIs but does not expose a public billing balance API. Because of that, this app shows:
+
+- whether the Groq API key is valid
+- how many Groq models are accessible with that key
+
+Deepgram balance is fetched from the official project billing endpoints.
+
+## Setup
+
+1. Install dependencies:
+
+```bash
+npm install
 ```
 
-## Contributing
+2. Set your Deepgram key in the environment before starting the app:
 
-Pull requests are welcome. For significant changes, open an issue first to discuss what you'd like to change.
+```powershell
+$env:DEEPGRAM_API_KEY="your_deepgram_key"
+```
 
-1. Fork the repo
-2. Create a feature branch (`git checkout -b feature/my-feature`)
-3. Commit your changes
-4. Open a pull request
+The app reads it from [config/deepgram.config.js](/c:/Users/LENOVO/Developer/vocalflow/config/deepgram.config.js) via `process.env.DEEPGRAM_API_KEY`.
 
-## License
+3. Start the app:
 
-[MIT](LICENSE)
+```bash
+npm start
+```
+
+4. In the app:
+
+- confirm or override the Deepgram key
+- paste a Groq API key if you want post-processing
+- fetch models
+- refresh balances
+- press `Ctrl+Shift+Space` or click the record button
+
+## Available Scripts
+
+```bash
+npm start
+npm run lint:node
+npm run build:win
+```
+
+## Packaging Notes
+
+- Do not include `node_modules` in the zip submission.
+- After `npm install`, reviewers can run the app locally with `npm start`.
+- If you want a Windows installer, run `npm run build:win`.
+
+## Testing Notes
+
+The codebase includes a lightweight syntax check script:
+
+```bash
+npm run lint:node
+```
+
+Functional testing still requires:
+
+- Windows microphone permission
+- a valid Deepgram API key
+- an optional Groq API key
+- active desktop focus in another app for paste injection
+
+## Submission Checklist
+
+- Push this repo to GitHub
+- Keep `node_modules/` out of the uploaded zip
+- Include the updated README
+- Include the configured `config/deepgram.config.js` if the assignment requires the key to be preloaded for reviewers
+- Share the environment variable setup in your submission notes if reviewers need the Deepgram key to test locally
+
+## Original Reference
+
+The original Swift/AppKit implementation from the source repository is still present under [Sources/VocalFlow](/c:/Users/LENOVO/Developer/vocalflow/Sources/VocalFlow) for comparison with the Windows clone.
